@@ -13,6 +13,10 @@ const rows = (node: Node | undefined): string[] => {
 }
 const draw = (md: string, w = 40, open: number[] = []) => layout(blocks(md), w, new Set(open))
 
+// Japanese text in these tests is on purpose: it checks what multibyte (wide)
+// characters do, which ASCII cannot show: two columns a character, no space to
+// break at, kinsoku, and Japanese lines joined without a space.
+
 describe('wrap', () => {
   test('counts a wide character as two cells', () => {
     expect(width('設定a')).toBe(5)
@@ -89,19 +93,20 @@ describe('lists', () => {
   })
 
   test('hangs a wrapped item under its text', () => {
+    // wide characters, so the item wraps with no space to break at
     expect(rows(draw('- あいうえおかきくけこ', 12)[0])).toEqual(['• あいうえお', '  かきくけこ'])
   })
 })
 
 describe('comments', () => {
-  const md = '段落\n\n<!-- AIエージェント向け: 細目\n- one\n- two\n-->\n'
+  const md = 'Paragraph\n\n<!-- Notes for agents: details\n- one\n- two\n-->\n'
 
   test('fold to their first line, with a count', () => {
-    expect(rows(draw(md)[1])).toEqual(['▸ AIエージェント向け: 細目  2 lines'])
+    expect(rows(draw(md)[1])).toEqual(['▸ Notes for agents: details  2 lines'])
   })
 
   test('show their lines under a gutter when open', () => {
-    expect(rows(draw(md, 40, [1])[1])).toEqual(['▾ AIエージェント向け: 細目', '┆ - one', '┆ - two'])
+    expect(rows(draw(md, 40, [1])[1])).toEqual(['▾ Notes for agents: details', '┆ - one', '┆ - two'])
   })
 
   test('keep an open line inside the pane when it wraps under a list mark', () => {
@@ -112,20 +117,23 @@ describe('comments', () => {
   })
 
   test('cut a long title to one line', () => {
+    // wide characters, so the cut falls on a two-column boundary
     const [node] = draw(`<!-- ${'あ'.repeat(40)} -->`, 30)
     expect(node?.kind === "fold" && lineWidth(node.head)).toBeLessThanOrEqual(29) // the button keeps one column
     expect(rows(node)[0]?.endsWith('…')).toBe(true)
   })
 
   test('inside a paragraph stay where they are, dim', () => {
-    const [node] = draw('前<!-- memo -->後')
+    const [node] = draw('before<!-- memo -->after')
     const segs = node?.kind === 'lines' ? (node.lines[0] ?? []) : []
-    expect(text(segs)).toBe('前<!-- memo -->後')
+    expect(text(segs)).toBe('before<!-- memo -->after')
     expect(segs.find(s => s.text.includes('memo'))?.dim).toBe(true)
   })
 })
 
 describe('tables', () => {
+  // wide characters, so a column is as wide as its text shows, not as its length,
+  // and a long cell wraps with no space to break at
   test('size columns by display width', () => {
     expect(fitColumns([[{ text: '設定の置き場所' }], [{ text: 'x' }]], [], 80)).toEqual([14, 1])
   })
@@ -140,12 +148,12 @@ describe('tables', () => {
 
 describe('callouts and quotes', () => {
   test('draw a callout in a frame with its label', () => {
-    const [node] = draw('> [!NOTE]\n> 本文')
+    const [node] = draw('> [!NOTE]\n> Body')
     expect(node?.kind === 'frame' && node.color).toBe('blue')
-    expect(rows(node)).toEqual(['ℹ Note', '本文'])
+    expect(rows(node)).toEqual(['ℹ Note', 'Body'])
   })
 
   test('draw a quote behind a bar', () => {
-    expect(rows(draw('> 引用')[0])).toEqual(['▎ 引用'])
+    expect(rows(draw('> Quoted')[0])).toEqual(['▎ Quoted'])
   })
 })

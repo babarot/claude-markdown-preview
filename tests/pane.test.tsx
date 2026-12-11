@@ -2,7 +2,7 @@ import { expect, test } from 'claude-code/testing'
 import type { TestBody } from 'claude-code/testing'
 
 const FILE = '/tmp/draft/preview.md'
-const TEXT = '# Title\n\n## WHAT\n\n- one\n  - two\n\n<!-- AIエージェント向け: 細目\n- detail\n-->\n'
+const TEXT = '# Title\n\n## WHAT\n\n- one\n  - two\n\n<!-- Notes for agents: details\n- detail\n-->\n'
 
 const PANE = {
   plugin: 'markdown-preview',
@@ -107,6 +107,7 @@ test('a prompt naming a Markdown file opens it', async ($, on) => {
   on('prompt.submit', (_, e) => ({ text: e.text }))
   await $.session.start({ cwd: '/tmp/draft', surface: 'terminal', isInteractive: true })
 
+  // Japanese on purpose: the name is found with multibyte text right after it, no space between
   await $.prompt.submit({ text: 'preview.mdをひらいて' } as never)
   expect(opened).toEqual(['markdown-preview'])
   const ui = await $.ui.mount(PANE)
