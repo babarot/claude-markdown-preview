@@ -1,5 +1,7 @@
 # Changelog
 
+## [v0.1.1](https://github.com/babarot/claude-markdown-preview/compare/v0.1.0...v0.1.1) - 2026-12-11
+
 ## [v0.1.0](https://github.com/babarot/claude-markdown-preview/commits/v0.1.0) - 2026-12-11
 ### New Features
 - Render a Markdown file in a pane beside the chat, and redraw it when the file changes
