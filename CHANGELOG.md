@@ -1,3 +1,10 @@
 # Changelog
 
 ## [v0.1.0](https://github.com/babarot/claude-markdown-preview/commits/v0.1.0) - 2026-12-11
+### New Features
+- Render a Markdown file in a pane beside the chat, and redraw it when the file changes
+- Open a file from the `show` tool, from `/markdown-preview <path>`, or from a prompt that names it
+- Keep an Open button on the tool's row, for a terminal too narrow for the pane to open by itself
+- Draw lists by level, tasks, tables sized by display width, GitHub alerts in frames, and HTML comments folded to one line
+- Wrap text at display width, without starting a line with a closing mark such as `。`
+- Let a pane above the prompt fill the window with Full, and go back with Back
