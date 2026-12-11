@@ -1,0 +1,13 @@
+{
+  "name": "claude-markdown-preview",
+  "owner": { "name": "babarot", "url": "https://github.com/babarot" },
+  "description": "A Markdown file rendered in a pane beside the Claude Code chat",
+  "plugins": [
+    {
+      "name": "markdown-preview",
+      "source": "./",
+      "description": "Render a Markdown file in a pane beside the chat, following its edits",
+      "category": "productivity"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "markdown-preview",
+  "version": "0.1.0",
+  "description": "Render a Markdown file in a pane beside the chat, following its edits",
+  "author": {
+    "name": "babarot",
+    "url": "https://github.com/babarot"
+  },
+  "homepage": "https://github.com/babarot/claude-markdown-preview",
+  "repository": "https://github.com/babarot/claude-markdown-preview",
+  "license": "MIT",
+  "types": "./types/index.d.ts",
+  "keywords": [
+    "markdown",
+    "preview",
+    "pane",
+    "mod",
+    "terminal",
+    "claude-code"
+  ]
+}
