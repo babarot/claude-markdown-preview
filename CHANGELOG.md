@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.2.0](https://github.com/babarot/claude-markdown-preview/compare/v0.1.0...v0.2.0) - 2026-12-17
+### New Features
+- Add a button that opens the file in an external viewer by @babarot in https://github.com/babarot/claude-markdown-preview/pull/4
+
 ## [v0.1.0](https://github.com/babarot/claude-markdown-preview/commits/v0.1.0) - 2026-12-11
 ### New Features
 - Render a Markdown file in a pane beside the chat, and redraw it when the file changes
