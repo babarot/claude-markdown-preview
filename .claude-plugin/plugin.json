@@ -17,5 +17,20 @@
     "mod",
     "terminal",
     "claude-code"
-  ]
+  ],
+  "userConfig": {
+    "externalCommand": {
+      "type": "string",
+      "title": "External command",
+      "description": "A command the pane's button runs on the file shown, one argument per entry, {path} standing for the file: a browser preview such as gh markdown-preview, say. It runs while the pane is open and is stopped with it. Empty hides the button.",
+      "multiple": true,
+      "default": []
+    },
+    "externalLabel": {
+      "type": "string",
+      "title": "External button label",
+      "description": "The name of that button in the pane.",
+      "default": "Browser"
+    }
+  }
 }

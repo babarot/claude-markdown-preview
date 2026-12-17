@@ -1,3 +1,10 @@
+export type External = {
+  /** The file the external command was started for. */
+  path: string
+  /** The first URL the command printed, when it printed one. */
+  url?: string
+}
+
 export type PreviewDoc = {
   /** The file shown, resolved. */
   path: string
@@ -16,6 +23,8 @@ declare module 'claude-code' {
       doc: Shaped<PreviewDoc | null>
       /** The comments shown open, by block index; cleared when another file opens. */
       open: Shaped<number[]>
+      /** The external command running for the pane; null when none runs. */
+      ext: Shaped<External | null>
     }
   }
 }
