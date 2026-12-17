@@ -29,6 +29,7 @@ const engine = (on: Parameters<TestBody>[1]) => {
     return { value: undefined }
   })
   on('clock.every', () => ({ value: undefined }))
+  on('clock.sleep', () => ({ value: undefined }))
   on('process.open', (_, e) => {
     run.argv = e.argv
     run.reads = 0
@@ -53,8 +54,8 @@ const engine = (on: Parameters<TestBody>[1]) => {
 }
 
 /** Lets a press left running get as far as it can on its own. */
-const settle = async () => {
-  for (let i = 0; i < 200; i++) await Promise.resolve()
+const settle = async (until: () => boolean = () => false) => {
+  for (let i = 0; i < 5000 && !until(); i++) await Promise.resolve()
 }
 
 const labels = async (ui: { findAll: (q: { type: 'Button' }) => Promise<readonly { key?: string | null; props?: unknown }[]> }) =>
@@ -123,4 +124,31 @@ test('a narrow pane keeps each button to its glyph', { options: OPTIONS }, async
   ui = await $.ui.mount(pane(100))
   expect(await labels(ui)).toEqual(['↑ Top', '↻ Reload', '↗ Browser'])
   await ui.unmount()
+})
+
+test('the show tool with external runs the command too and gives its URL', { options: OPTIONS }, async ($, on) => {
+  const run = engine(on)
+  await $.session.start({ cwd: '/tmp/draft', surface: 'terminal', isInteractive: true })
+
+  // The call settles once the child it started ends, so it is not awaited here.
+  let text = ''
+  const shown = $.tool.call({ tool: 'mcp__markdown-preview__show', path: 'preview.md', external: true } as never).then(r => {
+    text = JSON.stringify(r)
+  })
+  await settle(() => run.reads > 1)
+  expect(run.argv).toEqual(['md-browser', '--file', FILE])
+
+  await $.tool.call({ tool: 'mcp__markdown-preview__close' } as never)
+  await shown
+  expect(text).toContain('Browser is running at http://localhost:3333/')
+  expect(text).toContain(`(${FILE})`)
+  expect(run.closed).toBe(1)
+})
+
+test('the show tool with external and no command set refuses', async ($, on) => {
+  const run = engine(on)
+  await $.session.start({ cwd: '/tmp/draft', surface: 'terminal', isInteractive: true })
+  const ran = await $.tool.call({ tool: 'mcp__markdown-preview__show', path: 'preview.md', external: true } as never)
+  expect(JSON.stringify(ran)).toContain('No external viewer is set')
+  expect(run.argv).toEqual([])
 })

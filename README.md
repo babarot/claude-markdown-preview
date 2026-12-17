@@ -52,7 +52,7 @@ The pane can also hand the file to a command of your choice, such as a browser p
 }
 ```
 
-`externalCommand` is the command and its arguments, run without a shell, `{path}` standing for the file shown. A second press stops it. The command runs as long as the pane is open: closing the pane, by hand or with the close tool, and leaving the session stop it, with every process it started. Its first URL is shown above the buttons.
+`externalCommand` is the command and its arguments, run without a shell, `{path}` standing for the file shown. A second press stops it. Claude starts it too when you ask for that viewer, through the show tool's `external` argument. The command runs as long as the pane is open: closing the pane, by hand or with the close tool, and leaving the session stop it, with every process it started. Its first URL is shown above the buttons.
 
 ## How it draws
 

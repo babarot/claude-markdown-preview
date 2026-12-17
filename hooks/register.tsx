@@ -18,6 +18,7 @@ const READ_MAX = 110 // reading width cap, columns
 const TEXT_MAX = 60_000 // characters drawn; the drawing has a bound of its own
 const CODE_MAX = 10_000 // characters of one code block
 const POLL_MS = 1500
+const URL_WAIT = 5000 // how long the show tool waits for the external command's URL
 const ACCENT = '#4e9af1'
 const LIT = '#9cc8ff'
 const WASH = '#1f3a5f'
@@ -36,6 +37,17 @@ const stopExternal = async ($: EngineInterface) => {
   child = undefined
   if (token) await $.process.close({ token }).catch(() => {})
   await update($, ext, () => null)
+}
+
+/** The first URL the external command printed, waiting a few seconds for it; undefined if none came. */
+const firstUrl = async ($: EngineInterface) => {
+  for (let i = 0; i < URL_WAIT / 250; i++) {
+    const now = await read($, ext)
+    if (!now) return undefined
+    if (now.url) return now.url
+    await $.clock.sleep(250)
+  }
+  return undefined
 }
 
 /** Starts the configured command for `path`, replacing one already running. */
@@ -148,7 +160,13 @@ export const register: Register = (on, options) => {
       description: DESCRIPTION,
       inputSchema: {
         type: 'object',
-        properties: { path: { type: 'string', description: 'The Markdown file, absolute or relative to the working directory.' } },
+        properties: {
+          path: { type: 'string', description: 'The Markdown file, absolute or relative to the working directory.' },
+          external: {
+            type: 'boolean',
+            description: 'Also run the external viewer set for the pane (a browser preview, say) on the file, as its button does. Only when the person asks for that viewer. The close tool stops it.',
+          },
+        },
         required: ['path'],
       },
     })
@@ -172,14 +190,22 @@ export const register: Register = (on, options) => {
   })
 
   on('tool.call', { tool: TOOL }, async ($, e) => {
-    const { path } = e as unknown as { path?: unknown }
+    const { path, external } = e as unknown as { path?: unknown; external?: unknown }
     if (typeof path !== 'string' || path === '') return { deny: 'path must name a file.' }
+    if (external === true && !argv.length) return { deny: 'No external viewer is set: the externalCommand option is empty.' }
     const { file, isPlaced } = await show($, path)
     if (file.error !== undefined) return { deny: `${path} could not be read: ${file.error}` }
+    let started = ''
+    if (external === true) {
+      await startExternal($, argv, file.path)
+      const url = await firstUrl($)
+      started = url ? ` ${label} is running at ${url}.` : ` ${label} is running.`
+    }
+    // The row's Open button reads the path back from the parentheses at the end.
     return {
       result: isPlaced
-        ? `${nameOf(file.path)} is open in the preview pane. (${file.path})`
-        : `${nameOf(file.path)} is ready, but the terminal is too narrow for the pane to open by itself; the person can press the Open button under this row. (${file.path})`,
+        ? `${nameOf(file.path)} is open in the preview pane.${started} (${file.path})`
+        : `${nameOf(file.path)} is ready, but the terminal is too narrow for the pane to open by itself; the person can press the Open button under this row.${started} (${file.path})`,
     }
   })
 
