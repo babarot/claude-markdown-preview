@@ -33,6 +33,27 @@ Claude Code shows a pane Claude opened on its own only from 144 columns (110 for
 
 The file is checked every 1.5 seconds and redrawn when it changes, so an edit in your own editor shows too. An edit by Claude's Write or Edit tools shows at once.
 
+## Closing it, and another viewer
+
+Claude closes the pane with the `mcp__markdown-preview__close` tool, for example once a draft it showed is approved.
+
+The pane can also hand the file to a command of your choice, such as a browser preview, under a button of its own (`o`). Set it in `/config`, or in `settings.json`:
+
+```json
+{
+  "pluginConfigs": {
+    "markdown-preview": {
+      "options": {
+        "externalCommand": ["gh", "markdown-preview", "{path}"],
+        "externalLabel": "Browser"
+      }
+    }
+  }
+}
+```
+
+`externalCommand` is the command and its arguments, run without a shell, `{path}` standing for the file shown. A second press stops it. Claude starts it too when you ask for that viewer, through the show tool's `external` argument. The command runs as long as the pane is open: closing the pane, by hand or with the close tool, and leaving the session stop it, with every process it started. Its first URL is shown above the buttons.
+
 ## How it draws
 
 The look follows [abonckus/claude-code-file-preview](https://github.com/abonckus/claude-code-file-preview). Parsing is [marked](https://github.com/markedjs/marked)'s lexer, bundled in `hooks/vendor/`; the drawing is the mod's own, not Claude Code's Markdown renderer, so these can differ from a reply:
@@ -46,6 +67,7 @@ The look follows [abonckus/claude-code-file-preview](https://github.com/abonckus
 
 ## Limits
 
+- On a narrow pane the buttons keep their glyph alone.
 - Images draw as `[image: alt]`. HTML other than comments and `<br>` (such as `<details>`) shows as its source, dim.
 - Footnotes are not rendered.
 - A file over 60,000 characters is cut.
