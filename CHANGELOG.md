@@ -1,5 +1,7 @@
 # Changelog
 
+## [v0.2.1](https://github.com/babarot/claude-markdown-preview/compare/v0.2.0...v0.2.1) - 2026-12-20
+
 ## [v0.2.0](https://github.com/babarot/claude-markdown-preview/compare/v0.1.0...v0.2.0) - 2026-12-17
 ### New Features
 - Add a button that opens the file in an external viewer by @babarot in https://github.com/babarot/claude-markdown-preview/pull/4
